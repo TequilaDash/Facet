@@ -277,7 +277,7 @@
 "Disable HDR in glass" = "关闭玻璃 HDR";
 "Glass surfaces stop boosting highlights into the HDR range." = "玻璃表面不再把高光提亮到 HDR 范围。";
 "Bypass screen recording detection" = "绕过录屏检测";
-"Apps that check whether the screen is being recorded read this value instead of the real capture state. Shipped in Nugget 6.2, removed in 7.x; only honored up to iOS 18." = "用 UIScreen.isCaptured() 判断录屏状态的 App 会读到这个值，从而认为屏幕没有被录制。Nugget 6.2 提供、7.x 已移除，仅 iOS 18 及更早生效。";
+"Apps that check whether the screen is being recorded read this value instead of the real capture state. An undocumented experiment Nugget shipped in 6.2 and silently dropped in 7.x — the key still works, so it is not version-gated here." = "用 UIScreen.isCaptured() 判断录屏状态的 App 会读到这个值，从而认为屏幕没有被录制。Nugget 6.2 提供、7.x 静默删除 —— 这是未文档化的实验项，键本身仍然有效，所以这里不按系统版本限制。";
 "Remove the AirDrop time limit" = "取消隔空投送时限";
 "Keeps “Everyone” available past the 10-minute window instead of falling back to Contacts Only." = "「所有人」不再 10 分钟后自动退回「仅联系人」。";
 "Classic bottom tab bar" = "经典底部标签栏";

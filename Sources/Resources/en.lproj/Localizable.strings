@@ -277,7 +277,7 @@
 "Disable HDR in glass" = "Disable HDR in glass";
 "Glass surfaces stop boosting highlights into the HDR range." = "Glass surfaces stop boosting highlights into the HDR range.";
 "Bypass screen recording detection" = "Bypass screen recording detection";
-"Apps that check whether the screen is being recorded read this value instead of the real capture state. Shipped in Nugget 6.2, removed in 7.x; only honored up to iOS 18." = "Apps that check whether the screen is being recorded read this value instead of the real capture state. Shipped in Nugget 6.2, removed in 7.x; only honored up to iOS 18.";
+"Apps that check whether the screen is being recorded read this value instead of the real capture state. An undocumented experiment Nugget shipped in 6.2 and silently dropped in 7.x — the key still works, so it is not version-gated here." = "Apps that check whether the screen is being recorded read this value instead of the real capture state. An undocumented experiment Nugget shipped in 6.2 and silently dropped in 7.x — the key still works, so it is not version-gated here.";
 "Remove the AirDrop time limit" = "Remove the AirDrop time limit";
 "Keeps “Everyone” available past the 10-minute window instead of falling back to Contacts Only." = "Keeps “Everyone” available past the 10-minute window instead of falling back to Contacts Only.";
 "Classic bottom tab bar" = "Classic bottom tab bar";

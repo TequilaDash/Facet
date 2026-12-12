@@ -2,12 +2,18 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.9] - 2026-12-12
+
+### Fixed
+
+- **Screen recording bypass is no longer version-gated**: 0.1.8 hid the toggle above iOS 18 on the assumption that the key had stopped being honored. That assumption was wrong — Nugget's removal between 6.2 and 7.x was an undocumented experiment being silently dropped, not the key dying. The switch now shows on every supported iOS version.
+
 ## [0.1.8] - 2026-12-12
 
 ### Added
 
 - **Liquid Glass (iOS 26)**: new group with 8 switches taken from Nugget 7.4.1 — disable the Solarium renderer, ignore the linked-on check, force the fallback renderer, and turn off the glass clock / glass dock / specular highlights / outer refraction / HDR in glass.
-- **Bypass screen recording detection (iOS 18 and earlier)**: writes `UIScreenIsCapturedValue = false` into `com.apple.UIKit`, so apps that check `UIScreen.isCaptured()` believe nothing is being captured. Nugget shipped it in 6.2 and deleted it in 7.x; the key is only honored up to iOS 18, so the toggle is hidden on newer systems instead of silently doing nothing.
+- **Bypass screen recording detection**: writes `UIScreenIsCapturedValue = false` into `com.apple.UIKit`, so apps that check `UIScreen.isCaptured()` believe nothing is being captured. Nugget shipped it in 6.2 and deleted it in 7.x without documenting either step.
 - **AirDrop**: remove the 10-minute limit on "Everyone" (`OverrideTimeLimitEveryoneMode` in `com.apple.sharingd`).
 - **iOS 26**: keep the classic full-width bottom tab bar instead of the floating pill (`UseFloatingTabBar = false`).
 - **Developer**: App Store debug gesture, hide the Apple logo while booting, visualize touch points, play a sound on paste.

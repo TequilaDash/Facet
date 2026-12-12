@@ -2,12 +2,18 @@
 
 [English](CHANGELOG.md) | 简体中文
 
+## [0.1.9] - 2026-12-12
+
+### 修复
+
+- **绕过录屏检测不再限制系统版本**：0.1.8 曾假设「iOS 18 之后这个键不再生效」而把它在更高版本上隐藏。这个判断是错的 —— Nugget 6.2 到 7.x 之间把它删掉，是未文档化的实验项被静默下线，不是键失效。现在所有支持的系统版本都会显示这个开关。
+
 ## [0.1.8] - 2026-12-12
 
 ### 新增
 
 - **液态玻璃（iOS 26）**：新分组，8 个开关取自 Nugget 7.4.1 —— 关闭 Solarium 渲染、忽略 linked-on 检查、强制回落渲染，以及分别关掉玻璃时钟 / 玻璃 Dock / 镜面高光 / 外缘折射 / 玻璃 HDR。
-- **绕过录屏检测（iOS 18 及更早）**：向 `com.apple.UIKit` 写入 `UIScreenIsCapturedValue = false`，用 `UIScreen.isCaptured()` 判断录屏状态的 App 会认为屏幕没有被录制。Nugget 6.2 提供、7.x 已删除；该键只在 iOS 18 及更早被读取，所以更新的系统上直接隐藏这个开关，而不是留一个点了没反应的假开关。
+- **绕过录屏检测**：向 `com.apple.UIKit` 写入 `UIScreenIsCapturedValue = false`，用 `UIScreen.isCaptured()` 判断录屏状态的 App 会认为屏幕没有被录制。Nugget 6.2 提供、7.x 删除，两步都没写进文档。
 - **隔空投送**：取消「所有人」10 分钟限制（`com.apple.sharingd` 的 `OverrideTimeLimitEveryoneMode`）。
 - **iOS 26**：保留经典通栏底部标签栏，不换成浮动胶囊（`UseFloatingTabBar = false`）。
 - **开发者**：App Store 调试手势、开机隐藏 Apple 标志、显示触摸点、粘贴音效。

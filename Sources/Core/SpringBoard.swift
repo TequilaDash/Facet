@@ -13,12 +13,12 @@
 //  2026-12-12 从 Nugget 6.2 / 7.4.1 补齐一批键（对照两版的 tweak_loader.py）：
 //    · Liquid Glass（iOS 26 的 Solarium 管线，8 个键，7.4.1 新增）
 //    · Bypass screen recording detection（`UIScreenIsCapturedValue = false`，
-//      6.2 有、7.x 整段删除，只在 iOS 18 及更早被读取）
+//      6.2 有、7.x 静默删除 —— 属未文档化实验项，键本身仍有效，不限系统版本）
 //    · AirDrop「所有人」10 分钟限制（com.apple.sharingd）
 //    · iOS 26 浮动底栏、App Store 调试手势、开机 Apple 标志、触摸点可视化、粘贴音效
-//  其中两条要**写 false 才生效**，所以 SBTweak 多了 `onValue`；键是否被读取与系统版本
-//  强相关，所以多了 `minIOSMajor` / `maxIOSMajor` 闸门 —— 不适用的系统上直接不显示，
-//  而不是留一个「能点但没效果」的假开关。
+//  其中两条要**写 false 才生效**，所以 SBTweak 多了 `onValue`；iOS 26 的玻璃键只在 26+
+//  被读取，所以多了 `minIOSMajor` —— 不适用的系统上直接不显示，而不是留一个「能点但没效果」
+//  的假开关。**反向的坑**：实验项被上游下线 ≠ 键失效，那种情况不能按版本砍（见 Screen Capture）。
 //
 
 import Foundation
@@ -96,14 +96,14 @@ enum SBCatalog {
 
         // MARK: Screen Capture
         //
-        // Nugget 6.2 有、7.x 整段删掉了（连键名都没留）。原因是这条只在 iOS 18 及更早被
-        // UIKit 读取；iOS 26 上写了不生效，留着会变成「开关能点、行为不变」的假开关。
-        // Facet 保留它，但把适用范围锁在 iOS 18 及以下（见 maxIOSMajor）.
+        // Nugget 6.2 有、7.x 整段删掉了（界面项、tweak 定义、TweakID 成员全没了，README 从头到尾
+        // 没提过它）。这是**未文档化的实验项**，不是「失效的旧键」—— 6.2 里它本来也只是顺手做进去的
+        // 副产品，7.x 重做 UI 时被静默下线。键本身仍然有效，所以这里**不做系统版本限制**：
+        // 按版本砍掉会变成一个「明明能用却看不到」的假缺口。
         SBTweak(key: "UIScreenIsCapturedValue", domain: .uikit, group: "Screen Capture",
                 titleKey: "Bypass screen recording detection",
-                detailKey: "Apps that check whether the screen is being recorded read this value instead of the real capture state. Shipped in Nugget 6.2, removed in 7.x; only honored up to iOS 18.",
-                onValue: false,
-                maxIOSMajor: 18),
+                detailKey: "Apps that check whether the screen is being recorded read this value instead of the real capture state. An undocumented experiment Nugget shipped in 6.2 and silently dropped in 7.x — the key still works, so it is not version-gated here.",
+                onValue: false),
 
         // Dynamic Island
         SBTweak(key: "SBAlwaysShowSystemApertureInSnapshots", domain: .springboard, group: "Dynamic Island",
