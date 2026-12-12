@@ -5,7 +5,7 @@
 <h1 align="center">Facet</h1>
 
 <p align="center">
-  <a href="https://github.com/huami1314/Facet/releases/latest"><img src="https://img.shields.io/badge/version-0.1.5-blue" alt="Version"></a>
+  <a href="https://github.com/huami1314/Facet/releases/latest"><img src="https://img.shields.io/badge/version-0.1.8-blue" alt="Version"></a>
   <a href="#download"><img src="https://img.shields.io/badge/iOS-16.0%E2%80%9327.3%20RC-black?logo=apple" alt="Platform"></a>
   <a href="https://github.com/huami1314/Facet"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="License"></a>
@@ -24,7 +24,7 @@ An iOS customization utility for Wallet card artwork, status bar overrides, glob
 | Wallet Card Face | Browse Wallet passes, card detail page, interactive drag & pinch-to-zoom crop (`1536×969`), automatic backup, backup history & one-tap restore |
 | Custom App Icons | Replace Home Screen app icons with square drag/zoom crop, auto-hide original apps in place, single or full layout restore |
 | Status Bar | Carrier name (dual-SIM), cellular bars, clock text, battery percentage, Wi-Fi bars, restore original |
-| Global Preferences | Status bar build version, freeze Clock icon second hand, Metal performance HUD, accessory developer mode |
+| Global Preferences | Status bar build version, freeze Clock icon second hand, Metal performance HUD, accessory developer mode, Liquid Glass switches (iOS 26), screen-recording bypass (iOS 18 and earlier), AirDrop time limit, floating tab bar (iOS 26), App Store debug gesture, touch-point visualization |
 | Call Recording Tones | Silence call recording start/stop disclosure tones, automatic backup & restore |
 | Refresh SpringBoard | Built-in NeoSpring respring |
 | Diagnostics & Languages | Built-in log viewer; English, Simplified Chinese, Traditional Chinese |

@@ -9,6 +9,23 @@ import Foundation
 enum PlistDomain: String, CaseIterable {
     case springboard = "com.apple.springboard"
     case globalPreferences = ".GlobalPreferences"
+    // 以下 5 个域来自 Nugget 7.x 的 FileLocation 表，Nugget 走「Managed Preferences + 备份还原」，
+    // Facet 改走用户域 `/private/var/mobile/Library/Preferences/<名>.plist`（同 hotd0g 通道，
+    // 与既有 springboard / globalPreferences 的写法完全一致）。
+    /// `UseFloatingTabBar`（iOS 26 浮动底栏）、`UIScreenIsCapturedValue`（录屏检测）.
+    case uikit = "com.apple.UIKit"
+    /// `OverrideTimeLimitEveryoneMode`（AirDrop「所有人」10 分钟限制）.
+    case sharingd = "com.apple.sharingd"
+    /// `BKHideAppleLogoOnLaunch` / `BKDigitizerVisualizeTouches`（开机 logo、触摸点可视化）.
+    case backboardd = "com.apple.backboardd"
+    /// `PlaySoundOnPaste` / `AnnounceAllPastes`.
+    case pasteboard = "com.apple.Pasteboard"
+    /// `EnableWakeGestureHaptic`.
+    case coreMotion = "com.apple.CoreMotion"
+    /// `debugGestureEnabled`（App Store 隐藏调试手势）.
+    case appStore = "com.apple.AppStore"
+    /// `DebugModeEnabled`（备忘录调试模式）.
+    case notes = "com.apple.mobilenotes"
 
     var fileName: String { rawValue + ".plist" }
 }
@@ -150,7 +167,14 @@ final class PlistStore {
             throw PlistStoreError.io("could not encode \(domain.fileName)")
         }
         do {
-            try data.write(to: url)
+            if FileManager.default.fileExists(atPath: path) {
+                try data.write(to: url)
+            } else {
+                // Nugget 里有一批键落在**本来不存在**的域文件上（com.apple.UIKit、com.apple.sharingd、
+                // com.apple.backboardd…）。Foundation 的原子写入靠「临时文件 + rename」，而沙盒扩展
+                // 只覆盖目标路径本身，rename 会失败；改走 hotd0g 的 O_CREAT 原地写入（先授目录）.
+                try Hotd0g.writeCreating(path, data)
+            }
         } catch {
             throw PlistStoreError.io("\(domain.fileName) is not writable: \(error.localizedDescription)")
         }

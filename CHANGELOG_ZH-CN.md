@@ -2,6 +2,21 @@
 
 [English](CHANGELOG.md) | 简体中文
 
+## [0.1.8] - 2026-12-12
+
+### 新增
+
+- **液态玻璃（iOS 26）**：新分组，8 个开关取自 Nugget 7.4.1 —— 关闭 Solarium 渲染、忽略 linked-on 检查、强制回落渲染，以及分别关掉玻璃时钟 / 玻璃 Dock / 镜面高光 / 外缘折射 / 玻璃 HDR。
+- **绕过录屏检测（iOS 18 及更早）**：向 `com.apple.UIKit` 写入 `UIScreenIsCapturedValue = false`，用 `UIScreen.isCaptured()` 判断录屏状态的 App 会认为屏幕没有被录制。Nugget 6.2 提供、7.x 已删除；该键只在 iOS 18 及更早被读取，所以更新的系统上直接隐藏这个开关，而不是留一个点了没反应的假开关。
+- **隔空投送**：取消「所有人」10 分钟限制（`com.apple.sharingd` 的 `OverrideTimeLimitEveryoneMode`）。
+- **iOS 26**：保留经典通栏底部标签栏，不换成浮动胶囊（`UseFloatingTabBar = false`）。
+- **开发者**：App Store 调试手势、开机隐藏 Apple 标志、显示触摸点、粘贴音效。
+
+### 修复
+
+- **版本号**：`MARKETING_VERSION` 从 0.1.6 起一直停在 0.1.5，导致 0.1.6 / 0.1.7 的 IPA 里实际版本还是 0.1.5。现改为 0.1.8。
+- **新的偏好域**：域文件尚不存在时，改为通过 hotd0g 用 `O_CREAT` 原地创建，而不是走 Foundation 的「临时文件 + rename」（沙盒扩展不覆盖 rename，必然失败）。
+
 ## [0.1.7] - 2026-12-12
 
 ### 新增

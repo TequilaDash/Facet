@@ -10,31 +10,101 @@
 //  hotd0g instead. These are private keys: a project using one does not mean it
 //  is honored on every iOS version or device.
 //
+//  2026-12-12 从 Nugget 6.2 / 7.4.1 补齐一批键（对照两版的 tweak_loader.py）：
+//    · Liquid Glass（iOS 26 的 Solarium 管线，8 个键，7.4.1 新增）
+//    · Bypass screen recording detection（`UIScreenIsCapturedValue = false`，
+//      6.2 有、7.x 整段删除，只在 iOS 18 及更早被读取）
+//    · AirDrop「所有人」10 分钟限制（com.apple.sharingd）
+//    · iOS 26 浮动底栏、App Store 调试手势、开机 Apple 标志、触摸点可视化、粘贴音效
+//  其中两条要**写 false 才生效**，所以 SBTweak 多了 `onValue`；键是否被读取与系统版本
+//  强相关，所以多了 `minIOSMajor` / `maxIOSMajor` 闸门 —— 不适用的系统上直接不显示，
+//  而不是留一个「能点但没效果」的假开关。
+//
 
 import Foundation
 import SwiftUI
 
-/// One boolean preference switch. "On" means the key is present and true; "off"
-/// means the key is removed.
+/// One boolean preference switch. "On" writes `onValue` for the key; "off" removes it.
+///
+/// `onValue` 默认 `true`，但 Nugget 里有一批键是「写 `false` 才生效」——例如
+/// `UIScreenIsCapturedValue`（录屏检测）和 `UseFloatingTabBar`（iOS 26 浮动底栏）。
+/// 把它们硬塞进「on = true」的模型里会写成反向值，所以这里显式带一个写入值。
 struct SBTweak: Identifiable {
     let key: String
     let domain: PlistDomain
     let group: String
     let titleKey: String
     let detailKey: String
+    /// 开启时写入的值；关闭时删除该键（回到系统默认）.
+    var onValue: Bool = true
     /// Bound with BSDefaultDomainOptionInternalOnly (0x4) in iOS 27 SpringBoardFoundation;
     /// ignored on customer builds unless internal UI is enabled.
     var internalOnly: Bool = false
+    /// 只在指定系统大版本区间显示（nil = 不限）. 键是否被系统读取与版本强相关，
+    /// 与其让开关「看着能开、其实无效」，不如在不适用的系统上直接不显示。
+    var minIOSMajor: Int? = nil
+    var maxIOSMajor: Int? = nil
 
-    var id: String { key }
+    var id: String { "\(domain.rawValue)/\(key)" }
 }
 
 enum SBCatalog {
     static let groups: [String] = [
-        "Dynamic Island", "Lock Screen", "Power", "Status Bar", "Developer",
+        "Liquid Glass", "Screen Capture", "Dynamic Island", "Lock Screen",
+        "Power", "AirDrop", "Status Bar", "Developer",
     ]
 
     static let tweaks: [SBTweak] = [
+        // MARK: Liquid Glass（iOS 26 起；键名取自 Nugget 7.x 的 load_liquidglass）
+        //
+        // Solarium 是 iOS 26 玻璃渲染管线在系统内的代号。下面这些键是 Nugget 逐个试出来的
+        // 「关掉某一层玻璃」的口子；它们互不替代 —— 想彻底回到旧观感，通常要同时开
+        // DisableSolarium + IgnoreLinkedOnCheck，只关一层只是少掉反射/时钟/底栏那一块。
+        SBTweak(key: "com.apple.SwiftUI.DisableSolarium", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Disable Liquid Glass (SwiftUI)",
+                detailKey: "Turns off the Solarium glass renderer for SwiftUI. Apps that link against the iOS 26 SDK opt in automatically, so also enable the linked-on check override below.",
+                minIOSMajor: 26),
+        SBTweak(key: "com.apple.SwiftUI.IgnoreSolariumLinkedOnCheck", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Ignore the Solarium linked-on check",
+                detailKey: "Lets the switch above reach apps built against the iOS 26 SDK, which would otherwise keep the new look regardless of the setting.",
+                minIOSMajor: 26),
+        SBTweak(key: "SolariumForceFallback", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Force the Liquid Glass fallback renderer",
+                detailKey: "Keeps the glass language but renders it through the fallback path instead of the full Solarium pipeline.",
+                minIOSMajor: 26),
+        SBTweak(key: "SBDisallowGlassTime", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Disable the glass clock",
+                detailKey: "The Lock Screen and Home Screen clock stop using the Liquid Glass material.",
+                minIOSMajor: 26),
+        SBTweak(key: "SBDisableGlassDock", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Disable the glass dock",
+                detailKey: "The Dock background renders without the Liquid Glass material.",
+                minIOSMajor: 26),
+        SBTweak(key: "SBDisableSpecularEverywhereUsingLSSAssertion", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Disable specular highlights",
+                detailKey: "Removes the moving specular reflection that tracks device tilt on glass surfaces.",
+                minIOSMajor: 26),
+        SBTweak(key: "SolariumDisableOuterRefraction", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Disable outer refraction",
+                detailKey: "Removes the edge refraction that bends content behind glass controls.",
+                minIOSMajor: 26),
+        SBTweak(key: "SolariumAllowHDR", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Disable HDR in glass",
+                detailKey: "Glass surfaces stop boosting highlights into the HDR range.",
+                onValue: false,
+                minIOSMajor: 26),
+
+        // MARK: Screen Capture
+        //
+        // Nugget 6.2 有、7.x 整段删掉了（连键名都没留）。原因是这条只在 iOS 18 及更早被
+        // UIKit 读取；iOS 26 上写了不生效，留着会变成「开关能点、行为不变」的假开关。
+        // Facet 保留它，但把适用范围锁在 iOS 18 及以下（见 maxIOSMajor）.
+        SBTweak(key: "UIScreenIsCapturedValue", domain: .uikit, group: "Screen Capture",
+                titleKey: "Bypass screen recording detection",
+                detailKey: "Apps that check whether the screen is being recorded read this value instead of the real capture state. Shipped in Nugget 6.2, removed in 7.x; only honored up to iOS 18.",
+                onValue: false,
+                maxIOSMajor: 18),
+
         // Dynamic Island
         SBTweak(key: "SBAlwaysShowSystemApertureInSnapshots", domain: .springboard, group: "Dynamic Island",
                 titleKey: "Show Dynamic Island in screenshots",
@@ -82,18 +152,52 @@ enum SBCatalog {
         SBTweak(key: "AccessoryDeveloperEnabled", domain: .globalPreferences, group: "Developer",
                 titleKey: "Accessory developer mode",
                 detailKey: "Enables the accessory developer options."),
+        // MARK: AirDrop（Nugget 7.x 新增域 com.apple.sharingd）
+        SBTweak(key: "OverrideTimeLimitEveryoneMode", domain: .sharingd, group: "AirDrop",
+                titleKey: "Remove the AirDrop time limit",
+                detailKey: "Keeps “Everyone” available past the 10-minute window instead of falling back to Contacts Only."),
+        // MARK: iOS 26 浮动底栏（写 false 关闭）
+        SBTweak(key: "UseFloatingTabBar", domain: .uikit, group: "Liquid Glass",
+                titleKey: "Classic bottom tab bar",
+                detailKey: "Apps built for iOS 26 keep the full-width tab bar instead of the floating pill.",
+                onValue: false,
+                minIOSMajor: 26),
+        // MARK: 调试类（Nugget internal / backboardd）
+        SBTweak(key: "debugGestureEnabled", domain: .appStore, group: "Developer",
+                titleKey: "App Store debug gesture",
+                detailKey: "Enables the hidden two-finger gesture that opens the debug menu in App Store."),
+        SBTweak(key: "BKHideAppleLogoOnLaunch", domain: .backboardd, group: "Developer",
+                titleKey: "Hide the Apple logo while booting",
+                detailKey: "Shows a black screen instead of the Apple logo while backboardd starts up."),
+        SBTweak(key: "BKDigitizerVisualizeTouches", domain: .backboardd, group: "Developer",
+                titleKey: "Visualize touch points",
+                detailKey: "Draws a dot wherever the screen is touched. Handy for screen-recording demos."),
+        SBTweak(key: "PlaySoundOnPaste", domain: .pasteboard, group: "Developer",
+                titleKey: "Play a sound on paste",
+                detailKey: "Plays the system paste sound whenever content is pasted."),
     ]
 
     /// On iOS 27+, `/private/var/mobile/Library/Preferences/com.apple.springboard.plist`
     /// is unwritable from a sandboxed app and SpringBoard does not pick up its keys
-    /// from `.GlobalPreferences.plist`. Show only `.GlobalPreferences` tweaks on iOS 27+.
+    /// from `.GlobalPreferences.plist`. Hide the `.springboard` domain on iOS 27+.
     static var springboardDomainWritable: Bool {
         !ProcessInfo.processInfo.isOperatingSystemAtLeast(
             OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0))
     }
 
+    static var majorVersion: Int {
+        ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+    }
+
+    /// 三层过滤：系统大版本区间（键只在特定 iOS 被读取）+ iOS 27 的 springboard 域不可写.
     static var availableTweaks: [SBTweak] {
-        springboardDomainWritable ? tweaks : tweaks.filter { $0.domain == .globalPreferences }
+        let major = majorVersion
+        return tweaks.filter { tweak in
+            if let min = tweak.minIOSMajor, major < min { return false }
+            if let max = tweak.maxIOSMajor, major > max { return false }
+            if !springboardDomainWritable && tweak.domain == .springboard { return false }
+            return true
+        }
     }
 
     static var availableGroups: [String] {
@@ -139,7 +243,10 @@ final class SpringBoardModel: ObservableObject {
             for domain in activeDomains {
                 let dict = store.dictionary(for: domain)
                 for tweak in SBCatalog.tweaks(for: domain) {
-                    result[tweak.key] = (dict[tweak.key] as? Bool) ?? false
+                    // 键存在且等于 onValue 才算开启。键不存在 ⇒ 关闭（系统默认）——
+                    // 对 onValue == false 的键（录屏检测 / 浮动底栏）这一点尤其重要：
+                    // 「没写过」必须是关，不能因为「不等于 true」就误判成开.
+                    result[tweak.key] = (dict[tweak.key] as? Bool) == tweak.onValue
                 }
             }
             return result
@@ -169,7 +276,9 @@ final class SpringBoardModel: ObservableObject {
                         // updateValue keeps an explicit nil in the dictionary; a
                         // plain subscript assignment of nil would drop the key.
                         if desired[tweak.key] == true {
-                            changes.updateValue(true, forKey: tweak.key)
+                            // 写入该 tweak 自己的 onValue：多数键是 true，但录屏检测与
+                            // 浮动底栏要写 false 才生效（见 SBTweak.onValue）.
+                            changes.updateValue(tweak.onValue, forKey: tweak.key)
                         } else {
                             changes.updateValue(Optional<Any>.none, forKey: tweak.key)
                         }

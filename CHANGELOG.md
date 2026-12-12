@@ -2,6 +2,21 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.1.8] - 2026-12-12
+
+### Added
+
+- **Liquid Glass (iOS 26)**: new group with 8 switches taken from Nugget 7.4.1 — disable the Solarium renderer, ignore the linked-on check, force the fallback renderer, and turn off the glass clock / glass dock / specular highlights / outer refraction / HDR in glass.
+- **Bypass screen recording detection (iOS 18 and earlier)**: writes `UIScreenIsCapturedValue = false` into `com.apple.UIKit`, so apps that check `UIScreen.isCaptured()` believe nothing is being captured. Nugget shipped it in 6.2 and deleted it in 7.x; the key is only honored up to iOS 18, so the toggle is hidden on newer systems instead of silently doing nothing.
+- **AirDrop**: remove the 10-minute limit on "Everyone" (`OverrideTimeLimitEveryoneMode` in `com.apple.sharingd`).
+- **iOS 26**: keep the classic full-width bottom tab bar instead of the floating pill (`UseFloatingTabBar = false`).
+- **Developer**: App Store debug gesture, hide the Apple logo while booting, visualize touch points, play a sound on paste.
+
+### Fixed
+
+- **Version number**: `MARKETING_VERSION` had stayed at 0.1.5 since the 0.1.6 release, so the 0.1.6 / 0.1.7 IPAs reported 0.1.5 inside the bundle. Bumped to 0.1.8.
+- **New preference domains**: a key whose domain file does not exist yet is now created in place through hotd0g (`O_CREAT`) instead of failing on Foundation's temp-file + rename, which the sandbox extension does not cover.
+
 ## [0.1.7] - 2026-12-12
 
 ### Added
