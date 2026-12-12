@@ -15,6 +15,7 @@
 ### 修复
 
 - **版本号**：`MARKETING_VERSION` 从 0.1.6 起一直停在 0.1.5，导致 0.1.6 / 0.1.7 的 IPA 里实际版本还是 0.1.5。现改为 0.1.8。
+- **版本号（两份副本）**：版本号同时存在于 `project.yml`（xcodegen 规格）与 `Facet.xcodeproj/project.pbxproj`（CI 实际编译的工程）。CI 不跑 xcodegen，所以只有 pbxproj 那份会进 IPA；现已两处一起改为 0.1.8。
 - **新的偏好域**：域文件尚不存在时，改为通过 hotd0g 用 `O_CREAT` 原地创建，而不是走 Foundation 的「临时文件 + rename」（沙盒扩展不覆盖 rename，必然失败）。
 
 ## [0.1.7] - 2026-12-12

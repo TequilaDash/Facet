@@ -15,6 +15,7 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 ### Fixed
 
 - **Version number**: `MARKETING_VERSION` had stayed at 0.1.5 since the 0.1.6 release, so the 0.1.6 / 0.1.7 IPAs reported 0.1.5 inside the bundle. Bumped to 0.1.8.
+- **Version number, again**: the version lives in **two** places — `project.yml` (the xcodegen spec) and `Facet.xcodeproj/project.pbxproj` (what CI actually builds). CI never runs xcodegen, so only the pbxproj copy reaches the IPA; both were bumped to 0.1.8.
 - **New preference domains**: a key whose domain file does not exist yet is now created in place through hotd0g (`O_CREAT`) instead of failing on Foundation's temp-file + rename, which the sandbox extension does not cover.
 
 ## [0.1.7] - 2026-12-12
