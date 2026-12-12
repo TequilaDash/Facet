@@ -290,3 +290,22 @@
 "Draws a dot wherever the screen is touched. Handy for screen-recording demos." = "触摸屏幕时绘制一个圆点，录屏演示时好用。";
 "Play a sound on paste" = "粘贴时播放声音";
 "Plays the system paste sound whenever content is pasted." = "每次粘贴内容时播放系统粘贴音效。";
+// 0.2.0：Nugget internal 布尔项 + 关 OTA（Risky）
+"Risky" = "危险";
+"Takes effect after a reboot and blocks system updates while it is on." = "需要重启后生效；开启期间系统更新会被阻断。";
+"iPad-style keyboard flick" = "iPad 式键盘轻扫";
+"Enables the flick gesture on the iPhone keyboard for numbers and symbols, the way it works on iPad." = "在 iPhone 键盘上开启数字与符号的轻扫手势，和 iPad 上的用法一致。";
+"Notes debug mode" = "备忘录调试模式";
+"Turns on the hidden debug options inside the Notes app." = "打开备忘录 App 内隐藏的调试选项。";
+"iMessage diagnostics" = "iMessage 诊断";
+"Writes verbose iMessage diagnostics into the system log." = "把 iMessage 的详细诊断写进系统日志。";
+"IDS diagnostics" = "IDS 诊断";
+"Writes verbose identity-service diagnostics (FaceTime / iMessage registration) into the system log." = "把身份服务（FaceTime / iMessage 注册）的详细诊断写进系统日志。";
+"FaceTime diagnostics" = "FaceTime 诊断";
+"Writes verbose FaceTime call diagnostics into the system log." = "把 FaceTime 通话的详细诊断写进系统日志。";
+"Announce every paste" = "朗读每次粘贴";
+"Reads out a notification for every paste, not just the cross-app ones." = "每次粘贴都朗读提示，而不只是跨 App 粘贴。";
+"Hardware-button hints in screenshots" = "截图中保留按键提示";
+"Keeps the side-button hint droplets on screen when a screenshot is taken, so they end up in the image." = "截图时让侧键提示水滴保留在画面上，从而进入截图。";
+"Block system updates (OTA)" = "阻断系统更新（OTA）";
+"Points every MobileAsset update channel at a tvOS developer seed and pins the asset audience, so Software Update has nothing to install. Stays blocked until you turn this off and reboot." = "把所有 MobileAsset 更新通道指向 tvOS 开发者种子，并固定 asset audience，系统更新将找不到可安装的包。关闭并重启之前一直保持阻断。";

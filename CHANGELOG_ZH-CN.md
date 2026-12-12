@@ -2,6 +2,18 @@
 
 [English](CHANGELOG.md) | 简体中文
 
+## [0.2.0] - 2026-12-13
+
+### 新增
+
+- **开发者 / 内部选项**：iPad 式键盘轻扫（iOS 26+）、备忘录调试模式、iMessage / IDS / FaceTime 三连诊断、朗读每次粘贴。
+- **录屏检测（分组）**：截图时保留侧键提示水滴。
+- **危险（新分组）**：阻断系统更新（OTA）—— 一次写入 7 个 MobileAsset 键（把每条更新通道指到 tvOS 开发者种子 + 固定 asset audience），系统更新将找不到可安装的包。列表里单独一组并标红：需要重启后生效，开启期间更新一直被阻断，要关掉再重启才恢复。
+
+### 变更
+
+- `SBTweak` 新增 `values`（多键写入，对应 Nugget 的 `AdvancedPlistTweak`）与 `risky`；`PlistDomain` 新增 `com.apple.MobileAsset`。原有 7 个域与布尔开关的路径未动。
+
 ## [0.1.9] - 2026-12-12
 
 ### 修复

@@ -290,3 +290,22 @@
 "Draws a dot wherever the screen is touched. Handy for screen-recording demos." = "Draws a dot wherever the screen is touched. Handy for screen-recording demos.";
 "Play a sound on paste" = "Play a sound on paste";
 "Plays the system paste sound whenever content is pasted." = "Plays the system paste sound whenever content is pasted.";
+// 0.2.0：Nugget internal 布尔项 + 关 OTA（Risky）
+"Risky" = "Risky";
+"Takes effect after a reboot and blocks system updates while it is on." = "Takes effect after a reboot and blocks system updates while it is on.";
+"iPad-style keyboard flick" = "iPad-style keyboard flick";
+"Enables the flick gesture on the iPhone keyboard for numbers and symbols, the way it works on iPad." = "Enables the flick gesture on the iPhone keyboard for numbers and symbols, the way it works on iPad.";
+"Notes debug mode" = "Notes debug mode";
+"Turns on the hidden debug options inside the Notes app." = "Turns on the hidden debug options inside the Notes app.";
+"iMessage diagnostics" = "iMessage diagnostics";
+"Writes verbose iMessage diagnostics into the system log." = "Writes verbose iMessage diagnostics into the system log.";
+"IDS diagnostics" = "IDS diagnostics";
+"Writes verbose identity-service diagnostics (FaceTime / iMessage registration) into the system log." = "Writes verbose identity-service diagnostics (FaceTime / iMessage registration) into the system log.";
+"FaceTime diagnostics" = "FaceTime diagnostics";
+"Writes verbose FaceTime call diagnostics into the system log." = "Writes verbose FaceTime call diagnostics into the system log.";
+"Announce every paste" = "Announce every paste";
+"Reads out a notification for every paste, not just the cross-app ones." = "Reads out a notification for every paste, not just the cross-app ones.";
+"Hardware-button hints in screenshots" = "Hardware-button hints in screenshots";
+"Keeps the side-button hint droplets on screen when a screenshot is taken, so they end up in the image." = "Keeps the side-button hint droplets on screen when a screenshot is taken, so they end up in the image.";
+"Block system updates (OTA)" = "Block system updates (OTA)";
+"Points every MobileAsset update channel at a tvOS developer seed and pins the asset audience, so Software Update has nothing to install. Stays blocked until you turn this off and reboot." = "Points every MobileAsset update channel at a tvOS developer seed and pins the asset audience, so Software Update has nothing to install. Stays blocked until you turn this off and reboot.";

@@ -23,6 +23,10 @@ struct SpringBoardTool: View {
                                     Text(L("iOS 27 gates this key to internal builds; customer builds may ignore it."))
                                         .font(.caption2).foregroundStyle(.orange)
                                 }
+                                if tweak.risky {
+                                    Text(L("Takes effect after a reboot and blocks system updates while it is on."))
+                                        .font(.caption2).foregroundStyle(.red)
+                                }
                             }
                         }
                     }

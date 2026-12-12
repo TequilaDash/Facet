@@ -37,21 +37,52 @@ struct SBTweak: Identifiable {
     let detailKey: String
     /// 开启时写入的值；关闭时删除该键（回到系统默认）.
     var onValue: Bool = true
+    /// 多键写入（Nugget 的 `AdvancedPlistTweak`）：开启时一次写多对键，关闭时把这些键全部删掉。
+    /// 典型例子是「关 OTA」——它要改 6 个 MobileAsset 键 + 1 个 audience，单键模型表达不了。
+    /// 给了 `values` 时以它为准，`onValue` / `key` 只用于状态判定与 id.
+    var values: [String: Any]? = nil
     /// Bound with BSDefaultDomainOptionInternalOnly (0x4) in iOS 27 SpringBoardFoundation;
     /// ignored on customer builds unless internal UI is enabled.
     var internalOnly: Bool = false
+    /// 会改坏系统行为（系统更新 / 开机 / 配对等）：列表里用红字标出来，不当普通开关.
+    var risky: Bool = false
     /// 只在指定系统大版本区间显示（nil = 不限）. 键是否被系统读取与版本强相关，
     /// 与其让开关「看着能开、其实无效」，不如在不适用的系统上直接不显示。
     var minIOSMajor: Int? = nil
     var maxIOSMajor: Int? = nil
 
     var id: String { "\(domain.rawValue)/\(key)" }
+
+    /// 这条 tweak 在当前磁盘内容里是否已生效.
+    ///
+    /// 单键：键存在且等于 `onValue`；多键：`values` 里每一对都匹配。
+    /// 键不存在一律算「关闭」—— 对 `onValue == false` 的键尤其重要（没写过不能算开）.
+    func isApplied(_ dict: [String: Any]) -> Bool {
+        if let values, !values.isEmpty {
+            for (k, v) in values where !SBTweak.matches(dict[k], v) {
+                return false
+            }
+            return true
+        }
+        return (dict[key] as? Bool) == onValue
+    }
+
+    /// 显式分类型比较，不走 `AnyObject` 桥接：plist 解析出来是 NSNumber/NSString，
+    /// 而 `values` 里是 Swift 的 Bool/String，直接 isEqual 在 Bool 上会踩桥接细节.
+    private static func matches(_ lhs: Any?, _ rhs: Any) -> Bool {
+        switch rhs {
+        case let b as Bool: return (lhs as? Bool) == b
+        case let s as String: return (lhs as? String) == s
+        case let n as Int: return (lhs as? Int) == n
+        default: return false
+        }
+    }
 }
 
 enum SBCatalog {
     static let groups: [String] = [
         "Liquid Glass", "Screen Capture", "Dynamic Island", "Lock Screen",
-        "Power", "AirDrop", "Status Bar", "Developer",
+        "Power", "AirDrop", "Status Bar", "Developer", "Risky",
     ]
 
     static let tweaks: [SBTweak] = [
@@ -175,6 +206,47 @@ enum SBCatalog {
         SBTweak(key: "PlaySoundOnPaste", domain: .pasteboard, group: "Developer",
                 titleKey: "Play a sound on paste",
                 detailKey: "Plays the system paste sound whenever content is pasted."),
+        // MARK: 内部选项（Nugget internal，纯布尔，不需要新机制）
+        SBTweak(key: "GesturesEnabled", domain: .globalPreferences, group: "Developer",
+                titleKey: "iPad-style keyboard flick",
+                detailKey: "Enables the flick gesture on the iPhone keyboard for numbers and symbols, the way it works on iPad.",
+                minIOSMajor: 26),
+        SBTweak(key: "DebugModeEnabled", domain: .notes, group: "Developer",
+                titleKey: "Notes debug mode",
+                detailKey: "Turns on the hidden debug options inside the Notes app."),
+        SBTweak(key: "iMessageDiagnosticsEnabled", domain: .globalPreferences, group: "Developer",
+                titleKey: "iMessage diagnostics",
+                detailKey: "Writes verbose iMessage diagnostics into the system log."),
+        SBTweak(key: "IDSDiagnosticsEnabled", domain: .globalPreferences, group: "Developer",
+                titleKey: "IDS diagnostics",
+                detailKey: "Writes verbose identity-service diagnostics (FaceTime / iMessage registration) into the system log."),
+        SBTweak(key: "VCDiagnosticsEnabled", domain: .globalPreferences, group: "Developer",
+                titleKey: "FaceTime diagnostics",
+                detailKey: "Writes verbose FaceTime call diagnostics into the system log."),
+        SBTweak(key: "AnnounceAllPastes", domain: .pasteboard, group: "Developer",
+                titleKey: "Announce every paste",
+                detailKey: "Reads out a notification for every paste, not just the cross-app ones."),
+        SBTweak(key: "SBHardwareButtonHintDropletsAlwaysVisibleInSnapshots", domain: .globalPreferences, group: "Screen Capture",
+                titleKey: "Hardware-button hints in screenshots",
+                detailKey: "Keeps the side-button hint droplets on screen when a screenshot is taken, so they end up in the image."),
+
+        // MARK: Risky
+        //
+        // Nugget 把「关 OTA」列在 Risky（隐藏）页。这里同样单开一组并标红：它不是「关个提示」
+        // 那种开关，写下去之后系统更新会长期找不到安装包，要还原 + 重启才恢复.
+        SBTweak(key: "MobileAssetAssetAudience", domain: .mobileAsset, group: "Risky",
+                titleKey: "Block system updates (OTA)",
+                detailKey: "Points every MobileAsset update channel at a tvOS developer seed and pins the asset audience, so Software Update has nothing to install. Stays blocked until you turn this off and reboot.",
+                values: [
+                    "MobileAssetServerURL-com.apple.MobileAsset.MobileSoftwareUpdate.UpdateBrain": "https://mesu.apple.com/assets/tvOS16DeveloperSeed",
+                    "MobileAssetSUAllowOSVersionChange": false,
+                    "MobileAssetSUAllowSameVersionFullReplacement": false,
+                    "MobileAssetServerURL-com.apple.MobileAsset.RecoveryOSUpdate": "https://mesu.apple.com/assets/tvOS16DeveloperSeed",
+                    "MobileAssetServerURL-com.apple.MobileAsset.RecoveryOSUpdateBrain": "https://mesu.apple.com/assets/tvOS16DeveloperSeed",
+                    "MobileAssetServerURL-com.apple.MobileAsset.SoftwareUpdate": "https://mesu.apple.com/assets/tvOS16DeveloperSeed",
+                    "MobileAssetAssetAudience": "65254ac3-f331-4c19-8559-cbe22f5bc1a6"
+                ],
+                risky: true),
     ]
 
     /// On iOS 27+, `/private/var/mobile/Library/Preferences/com.apple.springboard.plist`
@@ -243,10 +315,10 @@ final class SpringBoardModel: ObservableObject {
             for domain in activeDomains {
                 let dict = store.dictionary(for: domain)
                 for tweak in SBCatalog.tweaks(for: domain) {
-                    // 键存在且等于 onValue 才算开启。键不存在 ⇒ 关闭（系统默认）——
-                    // 对 onValue == false 的键（录屏检测 / 浮动底栏）这一点尤其重要：
-                    // 「没写过」必须是关，不能因为「不等于 true」就误判成开.
-                    result[tweak.key] = (dict[tweak.key] as? Bool) == tweak.onValue
+                    // 键存在且等于 onValue 才算开启（多键 tweak 看 values 是否全部匹配）。
+                    // 键不存在 ⇒ 关闭（系统默认）——对 onValue == false 的键（录屏检测 /
+                    // 浮动底栏）这一点尤其重要：「没写过」必须是关.
+                    result[tweak.key] = tweak.isApplied(dict)
                 }
             }
             return result
@@ -276,9 +348,17 @@ final class SpringBoardModel: ObservableObject {
                         // updateValue keeps an explicit nil in the dictionary; a
                         // plain subscript assignment of nil would drop the key.
                         if desired[tweak.key] == true {
-                            // 写入该 tweak 自己的 onValue：多数键是 true，但录屏检测与
-                            // 浮动底栏要写 false 才生效（见 SBTweak.onValue）.
-                            changes.updateValue(tweak.onValue, forKey: tweak.key)
+                            if let values = tweak.values, !values.isEmpty {
+                                // 多键 tweak（关 OTA 这类）：一次把整组键写进去.
+                                for (k, v) in values { changes.updateValue(v, forKey: k) }
+                            } else {
+                                // 写入该 tweak 自己的 onValue：多数键是 true，但录屏检测与
+                                // 浮动底栏要写 false 才生效（见 SBTweak.onValue）.
+                                changes.updateValue(tweak.onValue, forKey: tweak.key)
+                            }
+                        } else if let values = tweak.values, !values.isEmpty {
+                            // 关闭：整组键删掉，回到系统默认（原值仍在快照里，可一键还原）.
+                            for k in values.keys { changes.updateValue(Optional<Any>.none, forKey: k) }
                         } else {
                             changes.updateValue(Optional<Any>.none, forKey: tweak.key)
                         }

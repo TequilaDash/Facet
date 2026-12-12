@@ -2,6 +2,18 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- **Developer / internal options**: iPad-style keyboard flick (iOS 26+), Notes debug mode, iMessage / IDS / FaceTime diagnostics, and announce every paste.
+- **Screen Capture**: keep the hardware-button hint droplets in screenshots.
+- **Risky**: block OTA updates — writes the seven MobileAsset keys (every update channel repointed at a tvOS developer seed, plus the pinned asset audience), so Software Update finds nothing. Shown in red with its own group because it needs a reboot and keeps updates off until you switch it back.
+
+### Changed
+
+- `SBTweak` gained `values` (multi-key writes — Nugget's `AdvancedPlistTweak`) and `risky`; `PlistDomain` gained `com.apple.MobileAsset`. The 7 existing domains and the boolean path are untouched.
+
 ## [0.1.9] - 2026-12-12
 
 ### Fixed

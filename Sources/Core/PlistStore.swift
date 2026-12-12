@@ -26,6 +26,9 @@ enum PlistDomain: String, CaseIterable {
     case appStore = "com.apple.AppStore"
     /// `DebugModeEnabled`（备忘录调试模式）.
     case notes = "com.apple.mobilenotes"
+    /// 关 OTA：`MobileAssetServerURL-…` / `MobileAssetSUAllow*` / `MobileAssetAssetAudience`.
+    /// ⚠️ 这是「一改就长期断更」的域，写之前必须让用户明确知道要还原 + 重启才恢复。
+    case mobileAsset = "com.apple.MobileAsset"
 
     var fileName: String { rawValue + ".plist" }
 }
